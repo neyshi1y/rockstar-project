@@ -19,7 +19,7 @@ inline void loadImages()
     key2Texture = LoadTexture("data/textures/key2.png");
     key3Texture = LoadTexture("data/textures/key3.png");
     key4Texture = LoadTexture("data/textures/key4.png");
-    logotypeTexture = LoadTexture("data/textures/logotype.png");
+    logotypeTexture = LoadTexture("data/textures/kitchenRockstarMain.png");
 }
 
 inline void unloadImages()

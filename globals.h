@@ -54,11 +54,11 @@ struct Text {
 
 Text menuText = {
     "Press Enter to Start",
-    WHITE,
+    BLACK,
     &defaultFont,
-    40.0f,
+    20.0f,
     4.0f,
-    { 0.5f, 0.85f }
+    { 0.5f, 0.93f }
 };
 
 Text endSubtitle = {
@@ -80,6 +80,7 @@ inline Sound key1Sound, key2Sound, key3Sound, key4Sound, keyMissSound;
 // Program State
 inline enum ProgramState {
     menuState,
+    choosingState,
     playingState,
     endState
 } programState = menuState;
