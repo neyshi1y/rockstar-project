@@ -3,6 +3,7 @@
 
 #include <chrono>
 #include <string>
+#include <vector>
 
 #include "raylib.h"
 
@@ -13,9 +14,17 @@ inline constexpr long long forgivenessEpsilon = 48; // ms
 inline constexpr long long trackSpacing = 3000; // ms; buffer on either end of the track
 inline size_t score = 0, combo = 0, maxCombo = 0, misses = 0;
 
+enum CircleType {
+    left,
+    right,
+    parabolicalLeft,
+    parabolicalRight
+};
+
 struct Pick {
-    KeyboardKey type;
+    KeyboardKey key;
     long long timestamp;
+    CircleType circleType = left;
 };
 
 struct Circle {
@@ -23,25 +32,50 @@ struct Circle {
     int y;
     KeyboardKey symbol;
     int dX;
-    bool isParabolic = true;
+    CircleType circleType;
 
     int r = 20;
     Color color = RED;
+    bool intersectedWithMainCircle = false;
 
     int step = 1;
     void Draw()
     {
         DrawCircle(x, y, r, color);
-        DrawText(TextFormat("%c", symbol), x, y, 50, WHITE);
+        // DrawText(TextFormat("%c", symbol), x, y, 50, WHITE);
+        DrawText(TextFormat("%c %d %d", symbol, x, y), x, y, 50, WHITE);
     }
 
     void Move()
     {
         x += step * dX;
+        if (circleType == parabolicalLeft || circleType == parabolicalRight){
+            y = calculateParabolicY();
+        }
+    }
+
+    int calculateParabolicY()
+    {
+        int x0 = 900;
+        if (circleType == parabolicalRight){
+            x0 = 900;
+        }
+        else if(circleType == parabolicalLeft){
+            x0 = 100;
+        } 
+        int x1 = 500;
+        int yMax = -500;
+        double left = std::min(x0, x1);
+        double right = std::max(x0, x1);
+        double span = right - left;
+        if (span == 0.0) return 0.0;
+
+        double a = (-4.0 * yMax) / (span * span);
+        return a * (x - x0) * (x - x1) + 800;
     }
 };
 
-vector<Circle> circles;
+inline std::vector<Circle> circles;
 
 struct MainCircle {
     int x = 500;
@@ -53,7 +87,7 @@ struct MainCircle {
     }
 
     bool Intersect(Circle circle){
-        return circle.x - circle.r >= x - r && circle.x + circle.r <= x + r;
+        return circle.x - circle.r >= x - r && circle.x + circle.r <= x + r && circle.y - circle.r >= y - r && circle.y + circle.r <= y + r;
     }
 };
 
@@ -61,11 +95,12 @@ inline MainCircle mainCircle = {};
 
 inline const size_t track1Size = 88;
 inline Pick track1[track1Size] = {
-    { static_cast<KeyboardKey>(49), 0 }, { static_cast<KeyboardKey>(50), 409 }, { static_cast<KeyboardKey>(51), 818 }, { static_cast<KeyboardKey>(52), 1227 }, { static_cast<KeyboardKey>(49), 1909 }, { static_cast<KeyboardKey>(49), 2182 }, { static_cast<KeyboardKey>(50), 2591 }, { static_cast<KeyboardKey>(50), 2864 }, { static_cast<KeyboardKey>(51), 3272 }, { static_cast<KeyboardKey>(51), 3545 }, { static_cast<KeyboardKey>(52), 4091 }, { static_cast<KeyboardKey>(49), 4909 }, { static_cast<KeyboardKey>(49), 5182 }, { static_cast<KeyboardKey>(50), 5591 }, { static_cast<KeyboardKey>(50), 5864 }, { static_cast<KeyboardKey>(51), 6273 }, { static_cast<KeyboardKey>(51), 6546 }, { static_cast<KeyboardKey>(52), 6955 }, { static_cast<KeyboardKey>(51), 7364 }, { static_cast<KeyboardKey>(50), 7773 }, { static_cast<KeyboardKey>(49), 8045 }, { static_cast<KeyboardKey>(49), 8182 }, { static_cast<KeyboardKey>(49), 8318 }, { static_cast<KeyboardKey>(50), 8591 }, { static_cast<KeyboardKey>(50), 8727 }, { static_cast<KeyboardKey>(50), 8864 }, { static_cast<KeyboardKey>(51), 9136 }, { static_cast<KeyboardKey>(51), 9273 }, { static_cast<KeyboardKey>(51), 9409 }, { static_cast<KeyboardKey>(52), 9682 }, { static_cast<KeyboardKey>(49), 10364 }, { static_cast<KeyboardKey>(49), 10500 }, { static_cast<KeyboardKey>(49), 10636 }, { static_cast<KeyboardKey>(50), 10909 }, { static_cast<KeyboardKey>(50), 11045 }, { static_cast<KeyboardKey>(50), 11181 }, { static_cast<KeyboardKey>(51), 11454 }, { static_cast<KeyboardKey>(51), 11590 }, { static_cast<KeyboardKey>(51), 11727 }, { static_cast<KeyboardKey>(52), 12000 }, { static_cast<KeyboardKey>(49), 12818 }, { static_cast<KeyboardKey>(49), 12955 }, { static_cast<KeyboardKey>(49), 13091 }, { static_cast<KeyboardKey>(50), 13364 }, { static_cast<KeyboardKey>(50), 13500 }, { static_cast<KeyboardKey>(50), 13637 }, { static_cast<KeyboardKey>(51), 13909 }, { static_cast<KeyboardKey>(51), 14046 }, { static_cast<KeyboardKey>(51), 14182 }, { static_cast<KeyboardKey>(52), 14454 }, { static_cast<KeyboardKey>(52), 14591 }, { static_cast<KeyboardKey>(52), 14727 }, { static_cast<KeyboardKey>(51), 15000 }, { static_cast<KeyboardKey>(51), 15136 }, { static_cast<KeyboardKey>(51), 15272 }, { static_cast<KeyboardKey>(52), 15545 }, { static_cast<KeyboardKey>(52), 15682 }, { static_cast<KeyboardKey>(52), 15818 }, { static_cast<KeyboardKey>(51), 16091 }, { static_cast<KeyboardKey>(51), 16227 }, { static_cast<KeyboardKey>(51), 16363 }, { static_cast<KeyboardKey>(52), 16637 }, { static_cast<KeyboardKey>(52), 16773 }, { static_cast<KeyboardKey>(52), 16909 }, { static_cast<KeyboardKey>(49), 17182 }, { static_cast<KeyboardKey>(49), 17318 }, { static_cast<KeyboardKey>(49), 17455 }, { static_cast<KeyboardKey>(50), 17727 }, { static_cast<KeyboardKey>(50), 17864 }, { static_cast<KeyboardKey>(50), 18000 }, { static_cast<KeyboardKey>(51), 18273 }, { static_cast<KeyboardKey>(51), 18409 }, { static_cast<KeyboardKey>(51), 18545 }, { static_cast<KeyboardKey>(52), 18818 }, { static_cast<KeyboardKey>(52), 18955 }, { static_cast<KeyboardKey>(52), 19091 }, { static_cast<KeyboardKey>(51), 19363 }, { static_cast<KeyboardKey>(51), 19500 }, { static_cast<KeyboardKey>(51), 19636 }, { static_cast<KeyboardKey>(52), 19908 }, { static_cast<KeyboardKey>(52), 20044 }, { static_cast<KeyboardKey>(52), 20181 }, { static_cast<KeyboardKey>(51), 20454 }, { static_cast<KeyboardKey>(51), 20591 }, { static_cast<KeyboardKey>(51), 20727 }, { static_cast<KeyboardKey>(52), 20999 }, { static_cast<KeyboardKey>(52), 21272 }, { static_cast<KeyboardKey>(52), 21545 }
+    { KEY_Q, 0, parabolicalLeft }, { KEY_W, 409, parabolicalRight }, { KEY_E, 818, right }, { KEY_E, 1227, right }, { KEY_Q, 1909 }, { KEY_Q, 2182 }, { KEY_W, 2591 }, { KEY_W, 2864 }, { KEY_E, 3272 }, { KEY_E, 3545 }, { KEY_E, 4091 }, { KEY_Q, 4909 }, { KEY_Q, 5182 }, { KEY_W, 5591 }, { KEY_W, 5864 }, { KEY_E, 6273 }, { KEY_E, 6546 }, { KEY_E, 6955 }, { KEY_E, 7364 }, { KEY_W, 7773 }, { KEY_Q, 8045 }, { KEY_Q, 8182 }, { KEY_Q, 8318 }, { KEY_W, 8591 }, { KEY_W, 8727 }, { KEY_W, 8864 }, { KEY_E, 9136 }, { KEY_E, 9273 }, { KEY_E, 9409 }, { KEY_E, 9682 }, { KEY_Q, 10364 }, { KEY_Q, 10500 }, { KEY_Q, 10636 }, { KEY_W, 10909 }, { KEY_W, 11045 }, { KEY_W, 11181 }, { KEY_E, 11454 }, { KEY_E, 11590 }, { KEY_E, 11727 }, { KEY_E, 12000 }, { KEY_Q, 12818 }, { KEY_Q, 12955 }, { KEY_Q, 13091 }, { KEY_W, 13364 }, { KEY_W, 13500 }, { KEY_W, 13637 }, { KEY_E, 13909 }, { KEY_E, 14046 }, { KEY_E, 14182 }, { KEY_E, 14454 }, { KEY_E, 14591 }, { KEY_E, 14727 }, { KEY_E, 15000 }, { KEY_E, 15136 }, { KEY_E, 15272 }, { KEY_E, 15545 }, { KEY_E, 15682 }, { KEY_E, 15818 }, { KEY_E, 16091 }, { KEY_E, 16227 }, { KEY_E, 16363 }, { KEY_E, 16637 }, { KEY_E, 16773 }, { KEY_E, 16909 }, { KEY_Q, 17182 }, { KEY_Q, 17318 }, { KEY_Q, 17455 }, { KEY_W, 17727 }, { KEY_W, 17864 }, { KEY_W, 18000 }, { KEY_E, 18273 }, { KEY_E, 18409 }, { KEY_E, 18545 }, { KEY_E, 18818 }, { KEY_E, 18955 }, { KEY_E, 19091 }, { KEY_E, 19363 }, { KEY_E, 19500 }, { KEY_E, 19636 }, { KEY_E, 19908 }, { KEY_E, 20044 }, { KEY_E, 20181 }, { KEY_E, 20454 }, { KEY_E, 20591 }, { KEY_E, 20727 }, { KEY_E, 20999 }, { KEY_E, 21272 }, { KEY_E, 21545 }
 };
 
 inline Pick* track;
 inline size_t trackSize;
+inline int trackIndex;
 
 // UI
 inline constexpr float SCREEN_SCALE_DIVISOR = 700.0f;
@@ -119,12 +154,14 @@ inline Texture2D logotypeTexture;
 inline Sound key1Sound, key2Sound, key3Sound, key4Sound, keyMissSound;
 
 // Program State
-inline enum ProgramState {
+enum ProgramState {
     menuState,
     choosingState,
     playingState,
     endState
-} programState = menuState;
+};
+
+ProgramState programState = menuState;
 
 // track.h
 inline void loadTrack();

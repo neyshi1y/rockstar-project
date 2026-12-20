@@ -20,9 +20,9 @@ inline void unloadTrack()
 inline bool isValidStroke(unsigned int key, long long ms)
 {
     for (int i = 0; i < trackSize; i++) {
-        if (track[i].type == key) {
+        if (track[i].key == key) {
             if (abs(ms - track[i].timestamp) < reactionEpsilon + forgivenessEpsilon) {
-                track[i].type = KEY_NULL;
+                track[i].key = KEY_NULL;
                 return true;
             }
         }
@@ -41,18 +41,4 @@ inline void registerKeyPress(unsigned int key)
         // TODO
     }
 }
-
-inline void checkForLateKeys()
-{
-    const long long ms = dtmsSince(startTime);
-    for (int i = 0; i < trackSize; i++) {
-        if (track[i].type != KEY_NULL && ms > track[i].timestamp) {
-            if (ms - track[i].timestamp > reactionEpsilon + forgivenessEpsilon) {
-                track[i].type = KEY_NULL;
-                // TODO
-            }
-        }
-    }
-}
-
 #endif // TRACK_H

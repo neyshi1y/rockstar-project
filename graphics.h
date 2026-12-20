@@ -78,11 +78,11 @@ inline void drawKeys()
     const float movementSpeed = keySize / static_cast<float>(reactionEpsilon * 2);
     const long long currentTime = dtmsSince(startTime);
 
-    for (int i = trackSize - 1; i >= 0; i--) {
-        const KeyboardKey type = track[i].type;
+    // // for (int i = trackSize - 1; i >= 0; i--) {
+    //     const KeyboardKey type = track[i].type;
 
-        // TODO
-    }
+    //     // TODO
+    // }
 }
 
 inline void drawEndScreen()
