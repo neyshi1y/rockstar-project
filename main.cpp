@@ -54,12 +54,15 @@ int main()
 {
     SetConfigFlags(FLAG_VSYNC_HINT);
     InitWindow(1000, 1000, "Kitchen Rockstar");
-    // ToggleFullscreen();
+    //InitWindow(2880, 1800, "Kitchen Rockstar");
+    //ToggleFullscreen();
     SetTargetFPS(60);
     HideCursor();
 
     InitAudioDevice();
     InitGraphics();
+    mainCircle.x = screenSize.x / 2;
+    mainCircle.y = screenSize.y - 200;
     loadImages();
     loadSounds();
     loadFonts();

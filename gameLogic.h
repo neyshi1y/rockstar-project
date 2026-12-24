@@ -3,26 +3,28 @@
 
 inline void appendCircles()
 {
+    int dx = (screenSize.x / 2 - 100) / 120;
     long long elapsedMilliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - startTime).count();
     while (elapsedMilliseconds >= track[trackIndex].timestamp) {
         switch (track[trackIndex].circleType){
             case left: {
-                Circle a = { 100, 800, track[trackIndex].key, 5, track[trackIndex].circleType };
+                
+                Circle a = { 100, screenSize.y - 200, track[trackIndex].key, dx, track[trackIndex].circleType };
                 circles.push_back(a);
                 break;
             }
             case right: {
-                Circle a1 = { 900, 800, track[trackIndex].key, -5, track[trackIndex].circleType };
+                Circle a1 = { screenSize.x - 100, screenSize.y - 200, track[trackIndex].key, -dx, track[trackIndex].circleType };
                 circles.push_back(a1);
                 break;
             }
             case parabolicalLeft: {
-                Circle a = { 100, 800, track[trackIndex].key, 5, track[trackIndex].circleType };
+                Circle a = { 100, screenSize.y - 200, track[trackIndex].key, dx, track[trackIndex].circleType };
                 circles.push_back(a);
                 break;
             }
             case parabolicalRight: {
-                Circle a1 = { 900, 800, track[trackIndex].key, -5, track[trackIndex].circleType };
+                Circle a1 = { screenSize.x - 100, screenSize.y - 200, track[trackIndex].key, -dx, track[trackIndex].circleType };
                 circles.push_back(a1);
                 break;
             }

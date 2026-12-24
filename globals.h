@@ -7,12 +7,25 @@
 
 #include "raylib.h"
 
+// UI
+inline constexpr float SCREEN_SCALE_DIVISOR = 700.0f;
+inline float unscaledKeySize = 80.0f;
+inline float bridgeOffset = 0.9f;
+inline float stringWidth = 3.0f;
+inline float barsDistance = 517.0f / 2.0f; // ms
+inline float barsWidth = 2.0f;
+
+inline Vector2 screenSize;
+inline float screenScale;
+inline float keySize;
+
 // Mechanics
 inline std::chrono::steady_clock::time_point startTime;
 inline constexpr long long reactionEpsilon = 120; // ms; 240ms in total, but 120ms on either end
 inline constexpr long long forgivenessEpsilon = 48; // ms
 inline constexpr long long trackSpacing = 3000; // ms; buffer on either end of the track
 inline size_t score = 0, combo = 0, maxCombo = 0, misses = 0;
+
 
 enum CircleType {
     left,
@@ -43,7 +56,7 @@ struct Circle {
     {
         DrawCircle(x, y, r, color);
         // DrawText(TextFormat("%c", symbol), x, y, 50, WHITE);
-        DrawText(TextFormat("%c %d %d", symbol, x, y), x, y, 50, WHITE);
+        DrawText(TextFormat("%c", symbol), x, y, 50, WHITE);
     }
 
     void Move()
@@ -56,22 +69,22 @@ struct Circle {
 
     int calculateParabolicY()
     {
-        int x0 = 900;
+        int x0;
         if (circleType == parabolicalRight){
-            x0 = 900;
+            x0 = screenSize.x - 100;
         }
-        else if(circleType == parabolicalLeft){
+        else {
             x0 = 100;
         } 
-        int x1 = 500;
-        int yMax = -500;
+        int x1 = screenSize.x / 2;
+        int yMax = -screenSize.y / 2;
         double left = std::min(x0, x1);
         double right = std::max(x0, x1);
         double span = right - left;
         if (span == 0.0) return 0.0;
 
         double a = (-4.0 * yMax) / (span * span);
-        return a * (x - x0) * (x - x1) + 800;
+        return a * (x - x0) * (x - x1) + screenSize.y - 200;
     }
 };
 
@@ -93,26 +106,16 @@ struct MainCircle {
 
 inline MainCircle mainCircle = {};
 
-inline const size_t track1Size = 88;
+inline const size_t track1Size = 127;
 inline Pick track1[track1Size] = {
-    { KEY_Q, 0, parabolicalLeft }, { KEY_W, 409, parabolicalRight }, { KEY_E, 818, right }, { KEY_E, 1227, right }, { KEY_Q, 1909 }, { KEY_Q, 2182 }, { KEY_W, 2591 }, { KEY_W, 2864 }, { KEY_E, 3272 }, { KEY_E, 3545 }, { KEY_E, 4091 }, { KEY_Q, 4909 }, { KEY_Q, 5182 }, { KEY_W, 5591 }, { KEY_W, 5864 }, { KEY_E, 6273 }, { KEY_E, 6546 }, { KEY_E, 6955 }, { KEY_E, 7364 }, { KEY_W, 7773 }, { KEY_Q, 8045 }, { KEY_Q, 8182 }, { KEY_Q, 8318 }, { KEY_W, 8591 }, { KEY_W, 8727 }, { KEY_W, 8864 }, { KEY_E, 9136 }, { KEY_E, 9273 }, { KEY_E, 9409 }, { KEY_E, 9682 }, { KEY_Q, 10364 }, { KEY_Q, 10500 }, { KEY_Q, 10636 }, { KEY_W, 10909 }, { KEY_W, 11045 }, { KEY_W, 11181 }, { KEY_E, 11454 }, { KEY_E, 11590 }, { KEY_E, 11727 }, { KEY_E, 12000 }, { KEY_Q, 12818 }, { KEY_Q, 12955 }, { KEY_Q, 13091 }, { KEY_W, 13364 }, { KEY_W, 13500 }, { KEY_W, 13637 }, { KEY_E, 13909 }, { KEY_E, 14046 }, { KEY_E, 14182 }, { KEY_E, 14454 }, { KEY_E, 14591 }, { KEY_E, 14727 }, { KEY_E, 15000 }, { KEY_E, 15136 }, { KEY_E, 15272 }, { KEY_E, 15545 }, { KEY_E, 15682 }, { KEY_E, 15818 }, { KEY_E, 16091 }, { KEY_E, 16227 }, { KEY_E, 16363 }, { KEY_E, 16637 }, { KEY_E, 16773 }, { KEY_E, 16909 }, { KEY_Q, 17182 }, { KEY_Q, 17318 }, { KEY_Q, 17455 }, { KEY_W, 17727 }, { KEY_W, 17864 }, { KEY_W, 18000 }, { KEY_E, 18273 }, { KEY_E, 18409 }, { KEY_E, 18545 }, { KEY_E, 18818 }, { KEY_E, 18955 }, { KEY_E, 19091 }, { KEY_E, 19363 }, { KEY_E, 19500 }, { KEY_E, 19636 }, { KEY_E, 19908 }, { KEY_E, 20044 }, { KEY_E, 20181 }, { KEY_E, 20454 }, { KEY_E, 20591 }, { KEY_E, 20727 }, { KEY_E, 20999 }, { KEY_E, 21272 }, { KEY_E, 21545 }
+    {KEY_Q,630}, {KEY_W,1100}, {KEY_Q,1542}, {KEY_E,2012}, {KEY_Q,2451}, {KEY_W,2917}, {KEY_Q,3358}, {KEY_E,3801}, {KEY_Q,4242}, {KEY_W,4676}, {KEY_Q,5126}, {KEY_E,5584}, {KEY_Q,6050}, {KEY_W,6515}, {KEY_Q,6935}, {KEY_E,7409}, {KEY_Q,7883}, {KEY_W,8350}, {KEY_Q,8760}, {KEY_E,9211}, {KEY_Q,9653}, {KEY_W,10093}, {KEY_Q,10562}, {KEY_E,10974}, {KEY_Q,11470}, {KEY_W,11890}, {KEY_Q,12308}, {KEY_E,12789}, {KEY_Q,13251}, {KEY_W,13663}, {KEY_Q,14104}, {KEY_E,14568}, {KEY_Q,15056}, {KEY_W,15513}, {KEY_Q,15954}, {KEY_E,16377}, {KEY_Q,16789}, {KEY_W,17221}, {KEY_Q,17677}, {KEY_E,18100}, {KEY_Q,18556}, {KEY_W,19008}, {KEY_Q,19459}, {KEY_E,19901}, {KEY_Q,20376}, {KEY_W,20833}, {KEY_Q,21243}, {KEY_E,21704}, {KEY_Q,22180}, {KEY_W,22641}, {KEY_Q,23084}, {KEY_E,23508}, {KEY_Q,23958}, {KEY_W,24399}, {KEY_Q,24845}, {KEY_E,25287}, {KEY_Q,25756}, {KEY_W,26191}, {KEY_Q,26627}, {KEY_E,27074}, {KEY_Q,27536}, {KEY_W,27913}, {KEY_Q,28390}, {KEY_E,28857}, {KEY_Q,29330}, {KEY_W,29779}, {KEY_Q,30230}, {KEY_E,30691}, {KEY_Q,31133}, {KEY_W,31590}, {KEY_Q,32018}, {KEY_E,32489}, {KEY_Q,32956}, {KEY_W,33398}, {KEY_Q,33834}, {KEY_E,34304}, {KEY_Q,34729}, {KEY_W,35151}, {KEY_Q,35576}, {KEY_E,36022}, {KEY_Q,36473}, {KEY_W,36920}, {KEY_Q,37387}, {KEY_E,37851}, {KEY_Q,38296}, {KEY_W,38771}, {KEY_Q,39207}, {KEY_E,39664}, {KEY_Q,40180}, {KEY_W,40621}, {KEY_Q,41062}, {KEY_E,41515}, {KEY_Q,41984}, {KEY_W,42431}, {KEY_Q,42871}, {KEY_E,43350}, {KEY_Q,43813}, {KEY_W,44254}, {KEY_Q,44711}, {KEY_E,45181}, {KEY_Q,45602}, {KEY_W,46038}, {KEY_Q,46473}, {KEY_E,46926}, {KEY_Q,47348}, {KEY_W,47812}, {KEY_Q,48254}, {KEY_E,48719}, {KEY_Q,49195}, {KEY_W,49666}, {KEY_Q,50057}, {KEY_E,50514}, {KEY_Q,50970}, {KEY_W,51434}, {KEY_Q,51854}, {KEY_E,52321}, {KEY_Q,52742}, {KEY_W,53186}, {KEY_Q,53617}, {KEY_E,54068}, {KEY_Q,54529}, {KEY_W,55006}, {KEY_Q,55421}, {KEY_E,55862}, {KEY_Q,56323}, {KEY_W,56760}, {KEY_Q,57159}
 };
 
 inline Pick* track;
 inline size_t trackSize;
 inline int trackIndex;
 
-// UI
-inline constexpr float SCREEN_SCALE_DIVISOR = 700.0f;
-inline float unscaledKeySize = 80.0f;
-inline float bridgeOffset = 0.9f;
-inline float stringWidth = 3.0f;
-inline float barsDistance = 517.0f / 2.0f; // ms
-inline float barsWidth = 2.0f;
 
-inline Vector2 screenSize;
-inline float screenScale;
-inline float keySize;
 
 // Text
 inline Font defaultFont;
