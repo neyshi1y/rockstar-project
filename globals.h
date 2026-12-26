@@ -34,6 +34,11 @@ enum CircleType {
     parabolicalRight
 };
 
+enum CircleTextureType{
+    none,
+    tomato
+};
+
 struct Pick {
     KeyboardKey key;
     long long timestamp;
@@ -46,17 +51,24 @@ struct Circle {
     KeyboardKey symbol;
     int dX;
     CircleType circleType;
+    CircleTextureType circleTextureType;
 
-    int r = 20;
+    int r = 50;
     Color color = RED;
     bool intersectedWithMainCircle = false;
 
     int step = 1;
     void Draw()
     {
-        DrawCircle(x, y, r, color);
+        if(circleTextureType == tomato){
+            //draw tomato
+        }
+        else{
+            DrawCircle(x, y, r, color);
+        }
+        
         // DrawText(TextFormat("%c", symbol), x, y, 50, WHITE);
-        DrawText(TextFormat("%c", symbol), x, y, 50, WHITE);
+        DrawText(TextFormat("%c", symbol), x - 15, y - 50, 50, WHITE);
     }
 
     void Move()
@@ -94,9 +106,17 @@ struct MainCircle {
     int x = 500;
     int y = 800;
     int r = 50;
-    void Draw()
+    void Draw(CircleTextureType circleTextureType)
     {
-        DrawCircleLines(x, y, r, GREEN);
+        // todo fix with switch
+        if(circleTextureType == tomato){
+            //draw tomato
+        }
+        else{
+            DrawCircleLines(x, y, r, GREEN);
+        }
+
+        
     }
 
     bool Intersect(Circle circle){
@@ -155,6 +175,7 @@ inline Texture2D logotypeTexture;
 
 // Sounds
 inline Sound key1Sound, key2Sound, key3Sound, key4Sound, keyMissSound;
+inline Music level1Music;
 
 // Program State
 enum ProgramState {

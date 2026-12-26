@@ -16,9 +16,14 @@ void update()
             }
             break;
         case playingState: {
+            if (std::chrono::steady_clock::now() > startTime + std::chrono::milliseconds(2000)){
+                UpdateMusicStream(level1Music);
+            }
+            
             appendCircles();
             trackKeyPress();
             circleProcessing();
+            
             break;
         }
 
@@ -38,7 +43,11 @@ void draw()
         drawMenu();
         break;
     case playingState:
-        mainCircle.Draw();
+        CircleTextureType firstCircleTextureType= none;
+        if (circles.size() > 0){
+            firstCircleTextureType = circles[0].circleTextureType;
+        }
+        mainCircle.Draw(firstCircleTextureType);
         DrawText(TextFormat("SCORE: %d", score), 100, 100, 100, WHITE);
         for (auto& circle : circles) {
             circle.Draw();
@@ -53,8 +62,9 @@ void draw()
 int main()
 {
     SetConfigFlags(FLAG_VSYNC_HINT);
-    InitWindow(1000, 1000, "Kitchen Rockstar");
-    //InitWindow(2880, 1800, "Kitchen Rockstar");
+    // InitWindow(1000, 1000, "Kitchen Rockstar");
+    // InitWindow(2880, 1800, "Kitchen Rockstar");
+    InitWindow(1920, 1080, "Kitchen Rockstar");
     //ToggleFullscreen();
     SetTargetFPS(60);
     HideCursor();
@@ -67,6 +77,8 @@ int main()
     loadSounds();
     loadFonts();
     loadTrack();
+
+    PlayMusicStream(level1Music);
 
     while (!WindowShouldClose()) {
         update();

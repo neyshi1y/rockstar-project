@@ -50,6 +50,7 @@ inline void loadSounds()
     key3Sound = LoadSound("data/sounds/3.ogg");
     key4Sound = LoadSound("data/sounds/4.ogg");
     keyMissSound = LoadSound("data/sounds/miss.ogg");
+    level1Music = LoadMusicStream("data/sounds/level1Music.wav");
 }
 
 inline void unloadSounds()
@@ -59,6 +60,7 @@ inline void unloadSounds()
     UnloadSound(key3Sound);
     UnloadSound(key4Sound);
     UnloadSound(keyMissSound);
+    UnloadMusicStream(level1Music);
 }
 
 inline void play(const Sound& sound)
